@@ -1008,7 +1008,7 @@ class AvatarsPanel extends PSRoomPanel {
 					<button
 						data-cmd={`/closeand /avatar ${avatar}`} title={`/avatar ${avatar}`}
 						class={`option pixelated${avatar === PS.user.avatar ? ' cur' : ''}`}
-						style={`background-position: -${((i - 1) % 16) * 80 + 1}px -${Math.floor((i - 1) / 16) * 80 + 1}px`}
+						style={`background-image: url(/sprites/trainers-sheet.png); background-position: -${((i - 1) % 16) * 80 + 1}px -${Math.floor((i - 1) / 16) * 80 + 1}px`}
 					></button>
 				))}
 			</div>
