@@ -8,7 +8,8 @@ import dexModule from '../caches/pokemon-showdown/dist/sim/dex.js';
 
 process.chdir(import.meta.dirname + '/..');
 
-const { Dex } = dexModule;
+const { Dex: BaseDex } = dexModule;
+const Dex = fs.existsSync('caches/pokemon-showdown/dist/data/mods/dnd/scripts.js') ? BaseDex.mod('dnd') : BaseDex;
 const toID = Dex.toID;
 
 process.stdout.write("Updating animated sprite dimensions... ");
@@ -74,7 +75,7 @@ function updateSizes() {
 				const frontSizeF = sizeObj('play.pokemonshowdown.com/sprites/gen5ani/' + spriteid + '-f.gif');
 				if (frontSizeF) g5row.frontf = frontSizeF;
 				const backSize = sizeObj('play.pokemonshowdown.com/sprites/gen5ani-back/' + spriteid + '.gif');
-				if (backSize) g5row.back = g5row.back;
+				if (backSize) g5row.back = backSize;
 				const backSizeF = sizeObj('play.pokemonshowdown.com/sprites/gen5ani-back/' + spriteid + '-f.gif');
 				if (backSizeF) g5row.backf = backSizeF;
 				if (g5row.front || g5row.back || !g5row.forme) {

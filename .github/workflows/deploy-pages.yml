@@ -1,0 +1,47 @@
+name: Deploy Showdown Client to Cloudflare Pages
+
+on:
+  push:
+    branches: [master]
+  repository_dispatch:
+    types: [showdown-updated]
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout pokemon-showdown-client
+        uses: actions/checkout@v4
+
+      - name: Checkout pokemon-showdown (source of truth for data/mods/dnd)
+        uses: actions/checkout@v4
+        with:
+          repository: twbrianho/pokemon-showdown
+          ref: master
+          path: caches/pokemon-showdown
+          # Required only if twbrianho/pokemon-showdown is private
+          token: ${{ secrets.SHOWDOWN_REPO_TOKEN || github.token }}
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install pokemon-showdown dependencies
+        working-directory: caches/pokemon-showdown
+        run: npm ci --omit=optional
+
+      - name: Install pokemon-showdown-client dependencies
+        run: npm ci
+
+      - name: Build DnD client and stage dist-pages/
+        run: npm run build:pages
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist-pages --project-name=pokemon-dnd-client --branch=master

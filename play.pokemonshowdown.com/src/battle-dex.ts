@@ -549,15 +549,10 @@ export const Dex = new class implements ModdedDex {
 			return Dex.resourcePrefix + 'sprites/trainers-custom/' + toID(avatar.substr(1)) + '.png';
 		}
 		if (avatar.includes('.')) {
-			if (!window.Config?.server) {
-				return Dex.resourcePrefix + 'sprites/trainers/unknown.png';
-			}
-			// previously checked `&& window.Config?.server?.registered`
-			// currently doesn't, bc server registration isn't a thing anymore
-			// custom avatar served by the server
-			const protocol = (Config.server.port === 443) ? 'https' : 'http';
-			const server = `${protocol}://${Config.server.host}:${Config.server.port}`;
-			return `${server}/avatars/${encodeURIComponent(avatar).replace(/%3F/g, '?')}`;
+			// Custom trainer avatars are served directly from pokemon-dnd-host CDN as WebP
+			// (converts legacy .png avatar prefs to .webp transparently)
+			const webpAvatar = avatar.replace(/\.png$/i, '.webp');
+			return `https://pokemon-dnd-host.vercel.app/assets/images/trainers/full/${encodeURIComponent(webpAvatar).replace(/%3F/g, '?')}`;
 		}
 		return Dex.resourcePrefix + 'sprites/trainers/' + Dex.sanitizeName(avatar || 'unknown') + '.png';
 	}

@@ -18,7 +18,8 @@ import dexModule from '../caches/pokemon-showdown/dist/sim/dex.js';
 process.chdir(import.meta.dirname + '/..');
 
 const thisFile = 'build-tools/build-learnsets';
-const { Dex } = dexModule;
+const { Dex: BaseDex } = dexModule;
+const Dex = fs.existsSync('caches/pokemon-showdown/dist/data/mods/dnd/scripts.js') ? BaseDex.mod('dnd') : BaseDex;
 const toID = Dex.toID;
 
 function updateLearnsets(callback) {

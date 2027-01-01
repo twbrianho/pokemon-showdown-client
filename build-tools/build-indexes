@@ -26,7 +26,8 @@ if (!noUpdate) child_process.execSync('git pull', { cwd: 'caches/pokemon-showdow
 child_process.execSync('npm run build', { cwd: 'caches/pokemon-showdown' });
 console.log("DONE");
 
-const Dex = require('../caches/pokemon-showdown/dist/sim/dex').Dex;
+const BaseDex = require('../caches/pokemon-showdown/dist/sim/dex').Dex;
+const Dex = fs.existsSync('caches/pokemon-showdown/dist/data/mods/dnd/scripts.js') ? BaseDex.mod('dnd') : BaseDex;
 const { CLIENT_MODS } = require('./build-translations');
 const CompoundWordNames = require('../caches/pokemon-showdown/dist/data/aliases').CompoundWordNames;
 const toID = Dex.toID;
@@ -44,6 +45,15 @@ function es3stringify(obj) {
 function requireNoCache(pathSpec) {
 	delete require.cache[require.resolve(pathSpec)];
 	return require(pathSpec);
+}
+
+function requireWithDndMod(basePath, modPath, exportName) {
+	const base = Object.assign({}, requireNoCache(basePath)[exportName]);
+	try {
+		const mod = requireNoCache(modPath)[exportName];
+		if (mod) Object.assign(base, mod);
+	} catch {}
+	return base;
 }
 
 /*********************************************************
@@ -1383,7 +1393,11 @@ console.log("DONE");
 process.stdout.write("Building `data/pokedex.js`... ");
 
 {
-	const Pokedex = requireNoCache('../caches/pokemon-showdown/dist/data/pokedex.js').Pokedex;
+	const Pokedex = requireWithDndMod(
+		'../caches/pokemon-showdown/dist/data/pokedex.js',
+		'../caches/pokemon-showdown/dist/data/mods/dnd/pokedex.js',
+		'Pokedex'
+	);
 	for (const id in Pokedex) {
 		const entry = Pokedex[id];
 		if (Dex.data.FormatsData[id]) {
@@ -1408,7 +1422,11 @@ console.log("DONE");
 process.stdout.write("Building `data/moves,items,abilities,typechart,learnsets.js`...");
 
 {
-	const Moves = requireNoCache('../caches/pokemon-showdown/dist/data/moves.js').Moves;
+	const Moves = requireWithDndMod(
+		'../caches/pokemon-showdown/dist/data/moves.js',
+		'../caches/pokemon-showdown/dist/data/mods/dnd/moves.js',
+		'Moves'
+	);
 	for (const id in Moves) {
 		const move = Dex.moves.get(Moves[id].name);
 		if (move.basePowerCallback) Moves[id].basePowerCallback = true;
@@ -1423,7 +1441,11 @@ process.stdout.write("Building `data/moves,items,abilities,typechart,learnsets.j
  *********************************************************/
 
 {
-	const Items = requireNoCache('../caches/pokemon-showdown/dist/data/items.js').Items;
+	const Items = requireWithDndMod(
+		'../caches/pokemon-showdown/dist/data/items.js',
+		'../caches/pokemon-showdown/dist/data/mods/dnd/items.js',
+		'Items'
+	);
 	const buf = 'exports.BattleItems = ' + es3stringify(Items) + ';';
 	fs.writeFileSync('play.pokemonshowdown.com/data/items.js', buf);
 }
@@ -1433,7 +1455,11 @@ process.stdout.write("Building `data/moves,items,abilities,typechart,learnsets.j
  *********************************************************/
 
 {
-	const Abilities = requireNoCache('../caches/pokemon-showdown/dist/data/abilities.js').Abilities;
+	const Abilities = requireWithDndMod(
+		'../caches/pokemon-showdown/dist/data/abilities.js',
+		'../caches/pokemon-showdown/dist/data/mods/dnd/abilities.js',
+		'Abilities'
+	);
 	const buf = 'exports.BattleAbilities = ' + es3stringify(Abilities) + ';';
 	fs.writeFileSync('play.pokemonshowdown.com/data/abilities.js', buf);
 }
@@ -1463,7 +1489,11 @@ process.stdout.write("Building `data/moves,items,abilities,typechart,learnsets.j
  *********************************************************/
 
 {
-	const FormatsData = requireNoCache('../caches/pokemon-showdown/dist/data/formats-data.js').FormatsData;
+	const FormatsData = requireWithDndMod(
+		'../caches/pokemon-showdown/dist/data/formats-data.js',
+		'../caches/pokemon-showdown/dist/data/mods/dnd/formats-data.js',
+		'FormatsData'
+	);
 	const buf = 'exports.BattleFormatsData = ' + es3stringify(FormatsData) + ';';
 	fs.writeFileSync('play.pokemonshowdown.com/data/formats-data.js', buf);
 }
@@ -1483,7 +1513,11 @@ process.stdout.write("Building `data/moves,items,abilities,typechart,learnsets.j
  *********************************************************/
 
 {
-	const Learnsets = requireNoCache('../caches/pokemon-showdown/dist/data/learnsets.js').Learnsets;
+	const Learnsets = requireWithDndMod(
+		'../caches/pokemon-showdown/dist/data/learnsets.js',
+		'../caches/pokemon-showdown/dist/data/mods/dnd/learnsets.js',
+		'Learnsets'
+	);
 	const buf = 'exports.BattleLearnsets = ' + es3stringify(Learnsets) + ';';
 	fs.writeFileSync('play.pokemonshowdown.com/data/learnsets.js', buf);
 	fs.writeFileSync('play.pokemonshowdown.com/data/learnsets.json', JSON.stringify(Learnsets));

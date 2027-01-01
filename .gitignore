@@ -7,10 +7,13 @@ npm-debug.log
 !/config/apiserver-pm2-example.config.cjs
 !/config/config-example.inc.php
 !/config/config-example.js
+!/config/config-prod.js
+!/config/routes.json
 !/config/head-custom-example.html
 !/config/replay-config.example.inc.php
 !/config/servers-example.json
 !/config/tsconfig.json
+/dist-pages/
 /vendor/
 /caches/
 /.idea/
